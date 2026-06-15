@@ -1,0 +1,237 @@
+<mxfile host="app.diagrams.net" modified="2026-05-04T14:30:00.000Z" agent="5.0" etag="fixed-clean" version="24.0.0">
+  <diagram name="Pacman Class Diagram" id="pacman-clean">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- LEGEND -->
+        <mxCell id="L0" value="KETERANGAN PANAH" style="shape=swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#333;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="850" width="260" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="L1" value="▬▬▬▷  Realization (implements)" style="text;strokeColor=none;fillColor=none;align=left;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1065" y="885" width="230" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="L2" value="────▷  Generalization (extends)" style="text;strokeColor=none;fillColor=none;align=left;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1065" y="910" width="230" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="L3" value="◄────  Composition (contains)" style="text;strokeColor=none;fillColor=none;align=left;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1065" y="935" width="230" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="L4" value="-----▶  Dependency (uses/calls)" style="text;strokeColor=none;fillColor=none;align=left;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1065" y="960" width="230" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- INTERFACE IDrawable -->
+        <mxCell id="2" value="«interface»&#xa;IDrawable" style="shape=umlInterface;verticalAlign=top;align=center;fillColor=#EEEEEE;strokeColor=#555555;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="30" y="30" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="+ draw(ctx)" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="75" width="160" height="25" as="geometry"/>
+        </mxCell>
+
+        <!-- INTERFACE IMovable -->
+        <mxCell id="4" value="«interface»&#xa;IMovable" style="shape=umlInterface;verticalAlign=top;align=center;fillColor=#EEEEEE;strokeColor=#555555;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="30" y="120" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="+ move()&#xa;+ update()" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="165" width="160" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- ABSTRACT GameObject -->
+        <mxCell id="6" value="«abstract»&#xa;GameObject" style="shape=umlClass;verticalAlign=top;align=center;fillColor=#BBDEFB;strokeColor=#0D47A1;fontStyle=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="260" y="30" width="210" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="- _x : number&#xa;- _y : number&#xa;- _gridSize : number" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="260" y="65" width="210" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" value="+ getX() : number&#xa;+ getY() : number&#xa;+ getGridSize() : number&#xa;+ distanceTo(tx,ty) : number&#xa;+ draw(ctx)&#xa;+ update()" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="260" y="125" width="210" height="85" as="geometry"/>
+        </mxCell>
+
+        <!-- CLASS Food -->
+        <mxCell id="9" value="Food" style="shape=umlClass;verticalAlign=top;align=center;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="260" y="250" width="210" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" value="- #color : string&#xa;- #points : number&#xa;- #type : string&#xa;- #visible : boolean&#xa;- #phase : number" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="260" y="280" width="210" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="+ getPoints() : number&#xa;+ getType() : string&#xa;+ isVisible() : boolean&#xa;+ disappear()&#xa;+ draw(ctx)" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="260" y="360" width="210" height="55" as="geometry"/>
+        </mxCell>
+
+        <!-- CLASS Player -->
+        <mxCell id="12" value="Player" style="shape=umlClass;verticalAlign=top;align=center;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="30" width="230" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="- #speed : number&#xa;- #dir : string&#xa;- #nextDir : string&#xa;- #game : Game&#xa;- #mouthAngle : number&#xa;- #mouthOpen : boolean&#xa;- #deathAnim : number&#xa;- #isDying : boolean" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="540" y="65" width="230" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="+ setDirection(dir)&#xa;+ animateMouth()&#xa;+ move()&#xa;+ update()&#xa;+ draw(ctx)&#xa;+ startDeathAnimation()&#xa;+ resetPosition(x,y)" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="540" y="170" width="230" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- CLASS Ghost -->
+        <mxCell id="15" value="Ghost" style="shape=umlClass;verticalAlign=top;align=center;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="310" width="250" height="270" as="geometry"/>
+        </mxCell>
+        <mxCell id="16" value="- #origX, #origY : number&#xa;- #speed, #baseSpeed : number&#xa;- #color : string&#xa;- #vulnerable : boolean&#xa;- #role : string&#xa;- #path : Array&#xa;- #hasExited : boolean&#xa;- #exitDelay : number" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="540" y="345" width="250" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="17" value="+ setRole(role)&#xa;+ setVulnerable(state)&#xa;+ move(tx,ty,walls,spdMult)&#xa;+ update(...)&#xa;+ draw(ctx)&#xa;- #bfs(sx,sy,gx,gy)&#xa;- #getTarget(px,py)" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="540" y="465" width="250" height="115" as="geometry"/>
+        </mxCell>
+
+        <!-- CLASS Game -->
+        <mxCell id="18" value="Game" style="shape=umlClass;verticalAlign=top;align=center;fillColor=#FFF9C4;strokeColor=#F57F17;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="870" y="30" width="300" height="400" as="geometry"/>
+        </mxCell>
+        <mxCell id="19" value="- #score : number&#xa;- #lives : number&#xa;- #level : number&#xa;- #status : string&#xa;- #powerUpActive : boolean&#xa;- #powerUpTimer : number&#xa;- #ghostSpeedMult : number&#xa;- #sfx : SoundManager&#xa;- #particles : Array&#xa;- #highscore : number" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="870" y="65" width="300" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="20" value="+ player : Player&#xa;+ ghosts : Ghost[4]&#xa;+ foods : Food[]&#xa;+ walls : {x,y,type}[]&#xa;+ gridSize = 20, cols = 30, rows = 20" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="870" y="190" width="300" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="21" value="+ startFromMenu()&#xa;+ resetToMenu()&#xa;+ updateScore(pts)&#xa;+ reduceLife()&#xa;+ activatePowerUp()&#xa;+ update() (game loop)&#xa;+ render()&#xa;+ checkCollisionWithWalls(x,y,isGhost)" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="870" y="270" width="300" height="130" as="geometry"/>
+        </mxCell>
+
+        <!-- CLASS SoundManager -->
+        <mxCell id="22" value="SoundManager" style="shape=umlClass;verticalAlign=top;align=center;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="870" y="480" width="280" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="23" value="- #pool : Audio[4]&#xa;- #sounds : Object&#xa;- #eatCooldown : number&#xa;- #audioCtx : AudioContext" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="870" y="515" width="280" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="24" value="+ play(key)&#xa;+ tick()&#xa;+ stopAll()&#xa;+ resetBg()&#xa;+ synthPowerUp/GhostEat/Death/Portal" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="870" y="580" width="280" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- CLASS Particle -->
+        <mxCell id="25" value="Particle" style="shape=umlClass;verticalAlign=top;align=center;fillColor=#B2EBF2;strokeColor=#006064;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="700" width="180" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="26" value="+ x, y, vx, vy : number&#xa;+ life, maxLife : number&#xa;+ color : string&#xa;+ size : number" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="730" width="180" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="27" value="+ update()&#xa;+ isAlive() : boolean&#xa;+ draw(ctx)" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="795" width="180" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- CLASS LeaderboardManager (global) -->
+        <mxCell id="28" value="LeaderboardManager (global)" style="shape=umlClass;verticalAlign=top;align=center;fillColor=#E1BEE7;strokeColor=#4A148C;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="540" width="240" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="29" value="- _db : Firestore&#xa;- _fbReady : boolean&#xa;- _currentNickname : string" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="575" width="240" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="30" value="+ initFirebase()&#xa;+ saveScoreToLeaderboard(nick,score,level)&#xa;+ getLeaderboard()&#xa;+ showLeaderboard()" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="630" width="240" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- ============ RELATIONSHIPS ============ -->
+
+        <!-- GameObject implements IDrawable & IMovable (dashed, open triangle) -->
+        <mxCell id="R1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;strokeWidth=2;strokeColor=#0D47A1;dashed=1;" edge="1" parent="1" source="6" target="2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="R2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;strokeWidth=2;strokeColor=#0D47A1;dashed=1;" edge="1" parent="1" source="6" target="4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Food, Player, Ghost extends GameObject (solid, open triangle) -->
+        <mxCell id="R3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;strokeWidth=2;strokeColor=#2E7D32;" edge="1" parent="1" source="9" target="6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="R4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;strokeWidth=2;strokeColor=#2E7D32;" edge="1" parent="1" source="12" target="6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="R5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;strokeWidth=2;strokeColor=#2E7D32;" edge="1" parent="1" source="15" target="6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Composition: Game contains Player (1) -->
+        <mxCell id="R6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=diamond;endFill=1;strokeWidth=2;strokeColor=#F57F17;dashPattern=8;" edge="1" parent="1" source="18" target="12">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="850" y="100"/><mxPoint x="770" y="100"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="R6label1" value="1" style="edgeLabel;html=1;align=center;fontSize=11;fontColor=#F57F17;" vertex="1" connectable="0" parent="R6">
+          <mxGeometry x="-0.15" y="2" relative="1" as="geometry"><mxPoint x="-12" y="-10" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="R6label2" value="1" style="edgeLabel;html=1;align=center;fontSize=11;fontColor=#F57F17;" vertex="1" connectable="0" parent="R6">
+          <mxGeometry x="0.85" y="1" relative="1" as="geometry"><mxPoint x="12" y="-10" as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- Composition: Game contains Ghost (4) -->
+        <mxCell id="R7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=diamond;endFill=1;strokeWidth=2;strokeColor=#F57F17;dashPattern=8;" edge="1" parent="1" source="18" target="15">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="860" y="600"/><mxPoint x="790" y="600"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="R7label1" value="1" style="edgeLabel;html=1;align=center;fontSize=11;fontColor=#F57F17;" vertex="1" connectable="0" parent="R7">
+          <mxGeometry x="-0.15" y="2" relative="1" as="geometry"><mxPoint x="-12" y="-10" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="R7label2" value="4" style="edgeLabel;html=1;align=center;fontSize=11;fontColor=#F57F17;" vertex="1" connectable="0" parent="R7">
+          <mxGeometry x="0.85" y="1" relative="1" as="geometry"><mxPoint x="12" y="-10" as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- Composition: Game contains Food (*) -->
+        <mxCell id="R8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=diamond;endFill=1;strokeWidth=2;strokeColor=#F57F17;dashPattern=8;" edge="1" parent="1" source="18" target="9">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="850" y="320"/><mxPoint x="470" y="320"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="R8label1" value="1" style="edgeLabel;html=1;align=center;fontSize=11;fontColor=#F57F17;" vertex="1" connectable="0" parent="R8">
+          <mxGeometry x="-0.15" y="2" relative="1" as="geometry"><mxPoint x="-12" y="-10" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="R8label2" value="*" style="edgeLabel;html=1;align=center;fontSize=11;fontColor=#F57F17;" vertex="1" connectable="0" parent="R8">
+          <mxGeometry x="0.85" y="1" relative="1" as="geometry"><mxPoint x="12" y="-10" as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- Dependency: Game uses SoundManager -->
+        <mxCell id="R9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#E65100;dashed=1;" edge="1" parent="1" source="18" target="22">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1150" y="430"/><mxPoint x="1150" y="480"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="R9label" value="uses" style="edgeLabel;html=1;align=center;fontSize=11;fontColor=#E65100;" vertex="1" connectable="0" parent="R9">
+          <mxGeometry x="-0.15" y="2" relative="1" as="geometry"><mxPoint x="5" y="-10" as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- Dependency: Game creates Particle -->
+        <mxCell id="R10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#006064;dashed=1;" edge="1" parent="1" source="18" target="25">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="870" y="750"/><mxPoint x="210" y="750"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="R10label" value="creates" style="edgeLabel;html=1;align=center;fontSize=11;fontColor=#006064;" vertex="1" connectable="0" parent="R10">
+          <mxGeometry x="-0.3" y="2" relative="1" as="geometry"><mxPoint x="-25" y="-10" as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- Dependency: Game calls LeaderboardManager -->
+        <mxCell id="R11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#4A148C;dashed=1;" edge="1" parent="1" source="18" target="28">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="870" y="620"/><mxPoint x="270" y="620"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="R11label" value="calls" style="edgeLabel;html=1;align=center;fontSize=11;fontColor=#4A148C;" vertex="1" connectable="0" parent="R11">
+          <mxGeometry x="-0.2" y="2" relative="1" as="geometry"><mxPoint x="-18" y="-10" as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- Dependency: Player -> Game (uses) -->
+        <mxCell id="R12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#888888;dashed=1;" edge="1" parent="1" source="12" target="18">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="520" y="200"/><mxPoint x="870" y="200"/></Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Dependency: Ghost -> Game (uses) -->
+        <mxCell id="R13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#888888;dashed=1;" edge="1" parent="1" source="15" target="18">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pacman OOP - Kelompok 1</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ── Responsive: PC & HP ───────────────────────────────────────── */
+        #gameCanvas{ max-width:100%; height:auto; touch-action:none; }
+
+        /* D-pad tidak digunakan -> selalu hidden, kontrol pakai swipe */
+        #mobileControls{ display:none !important; }
+    </style>
+</head>
+<body>
+<div id="gameContainer">
+
+    <!-- ══ NICKNAME SCREEN ════════════════════════════════════════════════ -->
+    <div id="nicknameScreen" style="display:none;">
+        <h1>👾 PACMAN</h1>
+        <p>Masukkan nickname kamu untuk memulai!</p>
+        <input
+            id="nicknameInput"
+            type="text"
+            maxlength="12"
+            placeholder="NICKNAME"
+            autocomplete="off"
+            spellcheck="false"
+        />
+        <div id="nicknameError"></div>
+        <button class="btn" id="nicknameContinueBtn">LANJUTKAN ▶</button>
+        <button class="btn secondary" style="margin-top:10px;" onclick="showLeaderboard()">🏆 LIHAT LEADERBOARD</button>
+    </div>
+
+    <!-- ══ START SCREEN ═══════════════════════════════════════════════════ -->
+    <div id="startScreen" style="display:none;">
+        <h1>👾 PACMAN</h1>
+        <h2>Kelompok 1 &nbsp;·&nbsp; PBO</h2>
+        <p id="playerGreeting" style="color:#0ff; font-size:clamp(0.85rem,3vw,1rem); margin-bottom:4px;"></p>
+        <p style="color: #ff0; font-size: clamp(0.9rem, 3vw, 1.1rem); margin-bottom: 16px;">🏆 HIGHSCORE: <span id="highscoreDisplay">0</span></p>
+        <button class="btn" onclick="window.game.startFromMenu()">MULAI GAME</button>
+        <button class="btn secondary" style="margin-top:6px;" onclick="showLeaderboard()">🏆 LEADERBOARD</button>
+        <div class="instructions">
+            <p><span>🎮</span> PC: Keyboard ⬆️⬇️⬅️➡️</p>
+            <p><span>📱</span> HP: Swipe / geser jari di layar untuk gerak</p>
+            <p><span>⚪</span> Titik Abu-abu: +5 Poin &nbsp;(paling banyak)</p>
+            <p><span>🔴</span> Makanan Merah: +10 Poin</p>
+            <p><span>🟢</span> Makanan Hijau: +30 Poin &nbsp;(langka!)</p>
+            <p><span>🟡</span> Bola Emas: +50 Poin + mode makan hantu 5 detik!</p>
+            <p><span>🌀</span> Portal kiri ↔ kanan untuk teleport</p>
+            <p><span>🏆</span> 5 Level — habiskan semua makanan tiap level</p>
+            <p><span>❤️</span> 3 nyawa — game over jika semua habis</p>
+            <p><span>⏸️</span> Tekan ESC / P atau tombol ⏸ untuk Pause</p>
+        </div>
+    </div>
+
+    <!-- ══ INFO BAR ════════════════════════════════════════════════════════ -->
+    <div id="gameInfo">
+        <span>🎯 <span id="score">0</span></span>
+        <span>LV <span id="levelDisplay">1</span>/5</span>
+        <span id="powerUpStatus"></span>
+        <span><span id="livesDisplay">❤️❤️❤️</span></span>
+        <button id="pauseBtn" onclick="window.game && window.game.togglePause()" title="Pause (P / ESC)">⏸</button>
+    </div>
+
+    <!-- ══ CANVAS ══════════════════════════════════════════════════════════ -->
+    <canvas id="gameCanvas" width="600" height="400"></canvas>
+
+    <!-- ══ READY OVERLAY ══════════════════════════════════════════════════ -->
+    <div id="readyOverlay">
+        <div class="ready-box">
+            <p>READY!</p>
+            <small>Tekan SPACE / ENTER atau tombol dibawah</small>
+            <br><br>
+            <button class="btn" id="continueBtn" style="font-size: 1rem; padding: 10px 25px; pointer-events: all;">✅ LANJUTKAN</button>
+        </div>
+    </div>
+
+    <!-- ══ PAUSE SCREEN ════════════════════════════════════════════════════ -->
+    <div id="pauseScreen" style="display:none;">
+        <div class="pause-box">
+            <h2>⏸ PAUSED</h2>
+            <p class="pause-sub">Game sedang dijeda</p>
+            <button class="btn" onclick="window.game && window.game.resumeGame()">▶ LANJUTKAN</button>
+            <button class="btn secondary" style="margin-top:8px;" onclick="showLeaderboard()">🏆 LEADERBOARD</button>
+            <button class="btn secondary" style="margin-top:8px;" onclick="window.game && window.game.restartGame()">🔄 RESTART</button>
+            <button class="btn secondary" style="margin-top:8px;" onclick="window.game && window.game.resetToMenu()">🏠 MENU UTAMA</button>
+        </div>
+    </div>
+
+    <!-- ══ LEVEL CLEAR ═════════════════════════════════════════════════════ -->
+    <div id="levelClearScreen" class="screen screen-levelclear">
+        <h1>✅ LEVEL CLEAR!</h1>
+        <p class="sub">Level <span id="levelClearLevel">1</span> selesai!</p>
+        <div id="levelClearScore">Score: 0</div>
+        <button class="btn"           onclick="window.game.nextLevel()">LEVEL BERIKUTNYA ▶</button>
+        <button class="btn secondary" onclick="window.game.resetToMenu()">Menu Utama</button>
+    </div>
+
+    <!-- ══ GAME OVER / WIN ═════════════════════════════════════════════════ -->
+    <div id="gameOverScreen" class="screen screen-gameover">
+        <h1 id="gameOverTitle">GAME OVER</h1>
+        <div id="finalScore">Score: 0</div>
+        <button class="btn"           onclick="window.game.resetToMenu()">MENU UTAMA</button>
+        <button class="btn secondary" onclick="window.game.restartGame()">MAIN LAGI</button>
+        <button class="btn secondary" style="margin-top:4px;" onclick="showLeaderboard()">🏆 LEADERBOARD</button>
+    </div>
+
+    <!-- ══ LEADERBOARD MODAL ═══════════════════════════════════════════════ -->
+    <div id="leaderboardModal">
+        <div class="lb-box">
+            <h2>🏆 LEADERBOARD</h2>
+            <div id="lbContent"><div class="lb-loading">Memuat data...</div></div>
+            <br>
+            <button class="btn secondary" style="width:100%;" onclick="closeLeaderboard()">✕ TUTUP</button>
+        </div>
+    </div>
+
+    <!-- ══ D-PAD MOBILE ════════════════════════════════════════════════════ -->
+    <div id="mobileControls">
+        <div class="dpad">
+            <div class="ctrl-btn btn-up"    id="btnUp">⬆️</div>
+            <div class="ctrl-btn btn-left"  id="btnLeft">⬅️</div>
+            <div class="ctrl-btn btn-down"  id="btnDown">⬇️</div>
+            <div class="ctrl-btn btn-right" id="btnRight">➡️</div>
+        </div>
+    </div>
+
+</div><!-- #gameContainer -->
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     FIREBASE SDK
+     ═══════════════════════════════════════════════════════════════════════ -->
+<script type="module">
+    import { initializeApp }               from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+    import { getFirestore, collection,
+             doc, setDoc, getDocs,
+             getDoc, orderBy, query,
+             limit }                       from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+   const firebaseConfig = {
+    apiKey: "AIzaSyBrn90fPKRQVeb7va-MFuEuF_S7TOf6ljY",
+    authDomain: "pacmanpbo.firebaseapp.com",
+    databaseURL: "https://pacmanpbo-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "pacmanpbo",
+    storageBucket: "pacmanpbo.firebasestorage.app",
+    messagingSenderId: "942873739547",
+    appId: "1:942873739547:web:4970defbda639103ba93be"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db  = getFirestore(app);
+
+    // ── Expose ke global scope untuk script klasik ──────────────────────────
+    window._firestore = db;
+    window._fsLib = { collection, doc, setDoc, getDocs, getDoc, orderBy, query, limit };
+    // Resolve promise yang sudah disiapkan oleh script klasik di bawah
+    if (typeof window._firebaseResolve === 'function') {
+        window._firebaseResolve();
+    }
+    window._firebaseReady = true;
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SCRIPTS — URUTAN PENTING
+     ═══════════════════════════════════════════════════════════════════════ -->
+
+<!-- 1. Audio System -->
+<script src="js/HTML5AudioWrapper.js"></script>
+<script src="js/SoundManager.js"></script>
+
+<!-- 2. Core Systems -->
+<script src="js/Renderer.js"></script>
+<script src="js/CollisionSystem.js"></script>
+<script src="js/GameState.js"></script>
+<script src="js/UIManager.js"></script>
+<script src="js/InputManager.js"></script>
+
+<!-- 3. Game Entities -->
+<script src="js/Food.js"></script>
+<script src="js/Player.js"></script>
+<script src="js/Ghost.js"></script>
+<script src="js/EntityFactory.js"></script>
+
+<!-- 4. Main Game Controller -->
+<script src="js/Game.js"></script>
+
+<!-- 5. Nickname & Leaderboard System (Firebase Firestore) -->
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   NICKNAME & LEADERBOARD — Firebase Firestore
+   ═══════════════════════════════════════════════════════════════════════ */
+
+// ── HELPERS FIRESTORE ───────────────────────────────────────────────────────
+// Siapkan promise SEBELUM module Firebase selesai (module async)
+window._firebasePromise = new Promise(res => { window._firebaseResolve = res; });
+if (window._firebaseReady) window._firebaseResolve?.();
+
+async function waitFirebase() {
+    if (window._firebaseReady) return;
+    await withTimeout(window._firebasePromise, 4000).catch(() => {});
+}
+
+// Ambil Firestore helper
+function fs()  { return window._firestore; }
+function lib() { return window._fsLib; }
+
+// Timeout supaya UI gak nyangkut kalau Firestore offline/lambat
+function withTimeout(promise, ms = 4000) {
+    return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), ms))
+    ]);
+}
+
+// ── NICKNAME VALIDATION ─────────────────────────────────────────────────────
+async function isNicknameTaken(nick) {
+    await waitFirebase();
+    try {
+        const { doc, getDoc } = lib();
+        const ref = doc(fs(), 'nicknames', nick.toUpperCase().trim());
+        const snap = await withTimeout(getDoc(ref));
+        return snap.exists();
+    } catch(e) {
+        console.warn('Firebase isNicknameTaken error:', e);
+        // Fallback: cek localStorage
+        const list = JSON.parse(localStorage.getItem('pacman_nicks') || '{}');
+        return nick.toUpperCase().trim() in list;
+    }
+}
+
+async function registerNickname(nick) {
+    await waitFirebase();
+    const key = nick.toUpperCase().trim();
+    try {
+        const { doc, setDoc } = lib();
+        await withTimeout(setDoc(doc(fs(), 'nicknames', key), { registeredAt: Date.now() }));
+    } catch(e) {
+        console.warn('Firebase registerNickname error:', e);
+    }
+    // Selalu simpan di localStorage juga sebagai backup
+    const list = JSON.parse(localStorage.getItem('pacman_nicks') || '{}');
+    list[key] = Date.now();
+    localStorage.setItem('pacman_nicks', JSON.stringify(list));
+}
+
+// ── LEADERBOARD ─────────────────────────────────────────────────────────────
+async function saveScoreToLeaderboard(nickname, score, level) {
+    await waitFirebase();
+    const nick = nickname.toUpperCase().trim();
+
+    try {
+        const { doc, getDoc, setDoc } = lib();
+        const ref  = doc(fs(), 'leaderboard', nick);
+        const snap = await withTimeout(getDoc(ref));
+
+        if (snap.exists()) {
+            const existing = snap.data();
+            if (score > (existing.score || 0)) {
+                await withTimeout(setDoc(ref, {
+                    nick, score, level,
+                    date: new Date().toLocaleDateString('id-ID'),
+                    updatedAt: Date.now()
+                }));
+            }
+        } else {
+            await withTimeout(setDoc(ref, {
+                nick, score, level,
+                date: new Date().toLocaleDateString('id-ID'),
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+            }));
+        }
+    } catch(e) {
+        console.warn('Firebase saveScore error:', e);
+        // Fallback localStorage
+        const board = JSON.parse(localStorage.getItem('pacman_lb_backup') || '[]');
+        const idx = board.findIndex(e => e.nick === nick);
+        if (idx >= 0) {
+            if (score > board[idx].score) {
+                board[idx] = { nick, score, level, date: new Date().toLocaleDateString('id-ID') };
+            }
+        } else {
+            board.push({ nick, score, level, date: new Date().toLocaleDateString('id-ID') });
+        }
+        board.sort((a, b) => b.score - a.score);
+        localStorage.setItem('pacman_lb_backup', JSON.stringify(board.slice(0, 100)));
+    }
+}
+
+async function getLeaderboard() {
+    await waitFirebase();
+    try {
+        const { collection, getDocs, query, orderBy, limit } = lib();
+        const q    = query(collection(fs(), 'leaderboard'), orderBy('score', 'desc'), limit(50));
+        const snap = await withTimeout(getDocs(q));
+        return snap.docs.map(d => d.data());
+    } catch(e) {
+        console.warn('Firebase getLeaderboard error:', e);
+        return JSON.parse(localStorage.getItem('pacman_lb_backup') || '[]');
+    }
+}
+
+// ── NICKNAME STATE ──────────────────────────────────────────────────────────
+let _currentNickname = ''; // Selalu kosong saat halaman dibuka — nickname wajib diisi ulang
+
+function getCurrentNickname() { return _currentNickname; }
+function setCurrentNickname(nick) {
+    _currentNickname = nick;
+    sessionStorage.setItem('pacman_nick', nick);
+}
+
+// ── LEADERBOARD UI ──────────────────────────────────────────────────────────
+async function showLeaderboard() {
+    const modal = document.getElementById('leaderboardModal');
+    modal.classList.add('active');
+    document.getElementById('lbContent').innerHTML = '<div class="lb-loading">⏳ Memuat leaderboard...</div>';
+    const board = await getLeaderboard();
+    renderLeaderboardTable(board);
+}
+
+function closeLeaderboard() {
+    document.getElementById('leaderboardModal').classList.remove('active');
+}
+
+function renderLeaderboardTable(board) {
+    const myNick = getCurrentNickname().toUpperCase().trim();
+    const top = board.slice(0, 20);
+
+    if (top.length === 0) {
+        document.getElementById('lbContent').innerHTML = '<div class="lb-empty">Belum ada skor. Jadilah yang pertama! 🚀</div>';
+        return;
+    }
+
+    const medals = ['🥇', '🥈', '🥉'];
+    let html = `<table class="lb-table">
+        <thead><tr>
+            <th style="text-align:center;">#</th>
+            <th>NICKNAME</th>
+            <th style="text-align:right;">SKOR</th>
+            <th style="text-align:center;">LVL</th>
+            <th style="text-align:center;">TGL</th>
+        </tr></thead><tbody>`;
+
+    top.forEach((entry, i) => {
+        const isMe = entry.nick === myNick;
+        const rank = medals[i] || (i + 1);
+        html += `<tr class="${isMe ? 'lb-me' : ''}">
+            <td class="lb-rank">${rank}</td>
+            <td>${escapeHtml(entry.nick)}${isMe ? ' ◀ KAMU' : ''}</td>
+            <td class="lb-score">${(entry.score||0).toLocaleString('id-ID')}</td>
+            <td style="text-align:center;color:#aaa;">${entry.level || '-'}</td>
+            <td style="text-align:center;color:#666;font-size:0.8em;">${entry.date || '-'}</td>
+        </tr>`;
+    });
+
+    html += '</tbody></table>';
+
+    if (myNick && !top.find(e => e.nick === myNick)) {
+        const myEntry = board.find(e => e.nick === myNick);
+        if (myEntry) {
+            const myIdx = board.indexOf(myEntry);
+            html += `<div style="margin-top:12px;padding:8px 10px;border:1px solid #ff0;border-radius:6px;color:#ff0;font-size:0.85rem;text-align:center;">
+                📍 Posisimu: #${myIdx + 1} — ${(myEntry.score||0).toLocaleString('id-ID')} poin (Level ${myEntry.level || '-'})
+            </div>`;
+        }
+    }
+
+    document.getElementById('lbContent').innerHTML = html;
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ── NICKNAME SCREEN CONTROLLER ──────────────────────────────────────────────
+async function initNicknameScreen() {
+    const nicknameScreen = document.getElementById('nicknameScreen');
+    const startScreen    = document.getElementById('startScreen');
+    const input          = document.getElementById('nicknameInput');
+    const errorEl        = document.getElementById('nicknameError');
+    const continueBtn    = document.getElementById('nicknameContinueBtn');
+
+    function loadHighscore() {
+        try {
+            const saved = localStorage.getItem('pacman_highscore');
+            document.getElementById('highscoreDisplay').textContent = saved ? parseInt(saved, 10) : 0;
+        } catch(e) {
+            document.getElementById('highscoreDisplay').textContent = '0';
+        }
+    }
+
+    // Sembunyikan semua layar, tampilkan hanya nickname screen
+    startScreen.style.display       = 'none';
+    document.getElementById('gameInfo').style.display    = 'none';
+    document.getElementById('gameCanvas').style.display  = 'none';
+    nicknameScreen.style.display = 'flex';
+    setTimeout(() => input.focus(), 150);
+
+    let pendingTaken = '';
+
+    async function trySubmit() {
+        const nick = input.value.trim().toUpperCase();
+
+        if (nick.length < 3) {
+            errorEl.textContent = 'Nickname minimal 3 karakter!'
+            shake(); return;
+        }
+        if (nick.length > 12) {
+            errorEl.textContent = 'Nickname maksimal 12 karakter!';
+            shake(); return;
+        }
+        if (!/^[A-Z0-9_\-]+$/.test(nick)) {
+            errorEl.textContent = 'Hanya huruf, angka, _ dan - yang diizinkan!';
+            shake(); return;
+        }
+
+        // Kalau user menekan lagi dengan nickname yang sama yang tadi "sudah dipakai",
+        // anggap ini adalah pemain lama -> lanjutkan / load progress
+        if (pendingTaken === nick) {
+            setCurrentNickname(nick);
+            continueBtn.disabled = false;
+            continueBtn.textContent = 'LANJUTKAN ▶';
+            nicknameScreen.style.display = 'none';
+            document.getElementById('playerGreeting').textContent = `👤 Halo lagi, ${nick}! Siap bermain?`;
+            loadHighscore();
+            if (typeof window._onNicknameDone === 'function') {
+                window._onNicknameDone();
+            } else {
+                startScreen.style.display = 'flex';
+            }
+            return;
+        }
+
+        continueBtn.disabled = true;
+        continueBtn.textContent = '🔍 Mengecek...';
+        errorEl.textContent = '';
+
+        const taken = await isNicknameTaken(nick);
+        if (taken) {
+            errorEl.textContent = `Nickname "${nick}" sudah pernah dipakai. Tekan LANJUTKAN sekali lagi untuk melanjutkan sebagai "${nick}".`;
+            pendingTaken = nick;
+            continueBtn.disabled = false;
+            continueBtn.textContent = 'LANJUTKAN ▶';
+            return;
+        }
+
+        pendingTaken = '';
+        await registerNickname(nick);
+        setCurrentNickname(nick);
+
+        continueBtn.disabled = false;
+        continueBtn.textContent = 'LANJUTKAN ▶';
+
+        // Sembunyikan nickname screen, lalu aktifkan game via callback
+        nicknameScreen.style.display = 'none';
+        document.getElementById('playerGreeting').textContent = `👤 Halo, ${nick}! Siap bermain?`;
+        loadHighscore();
+        if (typeof window._onNicknameDone === 'function') {
+            window._onNicknameDone();
+        } else {
+            startScreen.style.display = 'flex';
+        }
+    }
+
+    function shake() {
+        input.classList.add('shake');
+        setTimeout(() => input.classList.remove('shake'), 400);
+    }
+
+    continueBtn.addEventListener('click', trySubmit);
+    input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') trySubmit();
+        errorEl.textContent = '';
+    });
+    input.addEventListener('input', () => { errorEl.textContent = ''; pendingTaken = ''; });
+}
+
+// ── PAUSE KEYBOARD (ESC / P) ────────────────────────────────────────────────
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+        if (window.game) window.game.togglePause();
+    }
+});
+
+// (D-pad dihapus, kontrol HP sepenuhnya lewat swipe di bawah)
+
+// ── SWIPE CONTROLS (untuk HP miring / landscape) ────────────────────────────
+(function swipeControls() {
+    const canvas = document.getElementById('gameCanvas');
+    let startX = 0, startY = 0, tracking = false;
+
+    function fireKey(key) {
+        const down = new KeyboardEvent('keydown', { key, code: key, bubbles: true });
+        const up   = new KeyboardEvent('keyup',   { key, code: key, bubbles: true });
+        document.dispatchEvent(down);
+        setTimeout(() => document.dispatchEvent(up), 50);
+    }
+
+    canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        const absX = Math.abs(dx), absY = Math.abs(dy);
+        const THRESHOLD = 24;
+        if (Math.max(absX, absY) < THRESHOLD) return;
+
+        if (absX > absY) {
+            fireKey(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+        } else {
+            fireKey(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+        }
+    }, { passive: true });
+})();
+
+// ── BOOT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+    initNicknameScreen();
+});
+</script>
+
+<!-- 6. Main Bootstrap -->
+<script src="js/main.js"></script>
+
+</body>
+</html>
